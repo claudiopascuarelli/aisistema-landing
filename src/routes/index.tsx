@@ -585,6 +585,7 @@ function LeadForm() {
           q_presupuesto: answers.q_presupuesto,
           q_decisor: answers.q_decisor,
           origen: new URLSearchParams(window.location.search).get("origen") ?? "",
+          sitio_web: String(fd.get("sitio_web") ?? ""),
         },
       });
       setResult({
@@ -639,6 +640,15 @@ function LeadForm() {
           onSubmit={onSubmit}
           className="grid gap-5 rounded-xl border border-border/70 bg-card/60 p-6 sm:p-8"
         >
+          {/* Trampa para bots: una persona no lo ve ni lo completa. */}
+          <input
+            type="text"
+            name="sitio_web"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="absolute left-[-9999px] h-px w-px opacity-0"
+          />
           <div className="grid gap-2">
             <Label htmlFor="nombre">Nombre</Label>
             <Input id="nombre" name="nombre" required autoComplete="name" />

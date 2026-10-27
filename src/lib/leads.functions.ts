@@ -26,6 +26,8 @@ const LeadSchema = z.object({
   q_decisor: z.enum(Q_OPTIONS.decisor),
   // Página por la que llegó (?origen= en el link). Sin origen = portada o directo.
   origen: z.string().max(60).optional().default(""),
+  // Campo trampa, invisible en el formulario: si viene con algo, lo completó un bot.
+  sitio_web: z.string().max(200).optional().default(""),
 });
 
 type LeadInput = z.infer<typeof LeadSchema>;
@@ -117,6 +119,11 @@ function fallbackEmail(d: LeadInput, semaforo: string): string {
 export const submitLead = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => LeadSchema.parse(data))
   .handler(async ({ data }) => {
+    // Al bot se le responde igual que a una persona, para que no aprenda a esquivarlo.
+    // ponytail: solo frena bots que llenan el formulario; quien llame directo al servidor
+    // no lo manda. Si aparece spam así, agregar límite por IP en el firewall de Vercel.
+    if (data.sitio_web) return { ok: true as const };
+
     const { score, semaforo } = scoreLead(data);
     const aiEmail = await draftEmailWithAI(data, score, semaforo);
 
